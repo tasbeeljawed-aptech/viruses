@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vertex Systems</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #050d0d;
+      --bg2: #071212;
+      --card: #0b1a1a;
+      --border: #0e2a2a;
+      --accent: #00e5cc;
+      --accent2: #00ffcc;
+      --cyan: #00bcd4;
+      --green: #00e676;
+      --green2: #69f0ae;
+      --gold: #ffd740;
+      --red: #ff5252;
+      --text: #e0f7f4;
+      --muted: #5a8a85;
+      --glow: rgba(0, 229, 204, 0.18);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 229, 204, 0.012) 2px, rgba(0, 229, 204, 0.012) 4px);
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* ICONS */
+    .icon {
+      width: 1em;
+      height: 1em;
+      vertical-align: middle;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+    }
+
+    .icon-lg {
+      width: 1.4em;
+      height: 1.4em;
+    }
+
+    .icon-xl {
+      width: 2em;
+      height: 2em;
+    }
+
+    .contact-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .detail-item label svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--muted);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .detail-section h3 svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .symptom-intro svg,
+    .disclaimer-box svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--gold);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .disclaimer-box svg {
+      stroke: var(--red);
+    }
+
+    #feedback-success .success-icon svg {
+      width: 4rem;
+      height: 4rem;
+      stroke: var(--green);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .office-map-pin svg {
+      width: 2.5rem;
+      height: 2.5rem;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hero-badge-dot {
+      width: 10px;
+      height: 10px;
+      stroke: var(--green);
+      fill: var(--green);
+      animation: pulse 1.5s infinite;
+    }
+
+    /* FORM VALIDATION */
+    .form-group input.invalid,
+    .form-group textarea.invalid {
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.12);
+    }
+
+    .form-group input.valid,
+    .form-group textarea.valid {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(0, 230, 118, 0.09);
+    }
+
+    .field-error {
+      font-size: 0.76rem;
+      color: var(--red);
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .field-error.show {
+      display: block;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: rgba(5, 13, 13, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 62px;
+      box-shadow: 0 0 30px rgba(0, 229, 204, 0.06);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.7rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 0.5rem 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-links a.active {
+      color: var(--accent);
+    }
+
+    .nav-links a.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0.85rem;
+      right: 0.85rem;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .nav-alert {
+      background: linear-gradient(90deg, rgba(0, 229, 204, 0.12), rgba(0, 230, 118, 0.12));
+      border: 1px solid rgba(0, 229, 204, 0.4);
+      color: var(--accent);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.25rem 0.8rem;
+      border-radius: 4px;
+      letter-spacing: 1.5px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    section {
+      display: none;
+      padding-top: 62px;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 25% 50%, rgba(0, 229, 204, 0.10) 0%, transparent 55%), radial-gradient(ellipse at 80% 30%, rgba(0, 230, 118, 0.08) 0%, transparent 45%), var(--bg);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(0, 229, 204, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 229, 204, 0.055) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    .hero-grid::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, transparent 30%, var(--bg) 80%);
+    }
+
+    .virus-orb {
+      position: absolute;
+      right: 6%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(0, 229, 204, 0.22), rgba(0, 230, 118, 0.06) 55%, transparent);
+      border: 1px solid rgba(0, 229, 204, 0.22);
+      box-shadow: 0 0 80px rgba(0, 229, 204, 0.1), inset 0 0 60px rgba(0, 229, 204, 0.05);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .virus-orb::before {
+      content: '';
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 229, 204, 0.25);
+      animation: spin 22s linear infinite;
+    }
+
+    .virus-orb::after {
+      content: '⬡';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 7.5rem;
+      color: rgba(0, 229, 204, 0.1);
+      text-shadow: 0 0 40px rgba(0, 229, 204, 0.3);
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(-50%);
+      }
+
+      50% {
+        transform: translateY(calc(-50% - 18px));
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 640px;
+      padding: 0 2rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 229, 204, 0.07);
+      border: 1px solid rgba(0, 229, 204, 0.28);
+      color: var(--accent);
+      padding: 0.35rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-badge::before {
+      content: '●';
+      font-size: 0.6rem;
+      animation: pulse 1.5s infinite;
+      color: var(--green);
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.2rem, 7vw, 5.8rem);
+      line-height: 0.92;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 18px rgba(0, 229, 204, 0.45));
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.75;
+      margin-bottom: 2rem;
+      max-width: 490px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 0.2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      color: #050d0d;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 229, 204, 0.38);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 204, 0.35);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: rgba(0, 229, 204, 0.07);
+      box-shadow: 0 0 14px rgba(0, 229, 204, 0.18);
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .section-header {
+      padding: 3rem 2rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: 1px;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .section-header .line {
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      margin: 1rem 0;
+      border-radius: 2px;
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      padding: 0 2rem 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 229, 204, 0.04), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card:hover {
+      border-color: rgba(0, 229, 204, 0.45);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 28px rgba(0, 229, 204, 0.09);
+    }
+
+    .card-img {
+      height: 165px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s;
+      filter: saturate(0.75) brightness(0.82);
+    }
+
+    .card:hover .card-img img {
+      transform: scale(1.07);
+      filter: saturate(1) brightness(0.92);
+    }
+
+    .card-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, var(--card) 100%);
+    }
+
+    .card-body {
+      padding: 1.25rem;
+    }
+
+    .card-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(0, 229, 204, 0.09);
+      border: 1px solid rgba(0, 229, 204, 0.18);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 0.75rem;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-year {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--gold);
+    }
+
+    .card-arrow {
+      color: var(--accent);
+      font-size: 1.1rem;
+      transition: transform 0.2s;
+    }
+
+    .card:hover .card-arrow {
+      transform: translateX(4px);
+    }
+
+    .severity {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 0.4rem;
+    }
+
+    .high {
+      background: var(--red);
+      box-shadow: 0 0 5px var(--red);
+    }
+
+    .medium {
+      background: var(--gold);
+      box-shadow: 0 0 5px var(--gold);
+    }
+
+    .low {
+      background: var(--green);
+      box-shadow: 0 0 5px var(--green);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      transition: color 0.2s;
+      padding: 0.5rem 0;
+    }
+
+    .back-btn:hover {
+      color: var(--accent);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .detail-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .detail-item label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .detail-item span {
+      font-weight: 500;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .detail-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-section h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .detail-section p {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    .precaution-list {
+      list-style: none;
+    }
+
+    .precaution-list li {
+      padding: 0.5rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .precaution-list li:last-child {
+      border-bottom: none;
+    }
+
+    .precaution-list li::before {
+      content: '✓';
+      color: var(--green);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    #virus-map {
+      height: 280px;
+      border-radius: 8px;
+      margin-top: 1rem;
+      background: var(--bg2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .timeline {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 120px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--green));
+      opacity: 0.35;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .timeline-year {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--gold);
+      min-width: 100px;
+      text-align: right;
+      padding-top: 0.2rem;
+    }
+
+    .timeline-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 0.35rem;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 0 0 4px var(--bg), 0 0 12px var(--accent);
+    }
+
+    .timeline-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      flex: 1;
+      transition: border-color 0.2s;
+    }
+
+    .timeline-content:hover {
+      border-color: rgba(0, 229, 204, 0.28);
+    }
+
+    .timeline-content h4 {
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .timeline-content p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .timeline-badge {
+      font-size: 0.68rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      margin-left: 0.5rem;
+      font-weight: 700;
+    }
+
+    .tb-pandemic {
+      background: rgba(255, 82, 82, 0.14);
+      color: var(--red);
+    }
+
+    .tb-epidemic {
+      background: rgba(255, 215, 64, 0.14);
+      color: var(--gold);
+    }
+
+    .tb-outbreak {
+      background: rgba(0, 230, 118, 0.14);
+      color: var(--green);
+    }
+
+    .about-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .about-text h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .about-text p {
+      color: var(--mted);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .team-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    .team-card:hover {
+      border-color: rgba(0, 229, 204, 0.28);
+    }
+
+    .team-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      margin: 0 auto 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 0 18px rgba(0, 229, 204, 0.28);
+    }
+
+    .team-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .team-card p {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .mission-card {
+      background: linear-gradient(135deg, rgba(0, 229, 204, 0.05), rgba(0, 230, 118, 0.05));
+      border: 1px solid rgba(0, 229, 204, 0.18);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-top: 1.5rem;
+    }
+
+    .mission-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .facts-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .fact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .fact-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .fact-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+    }
+
+    .fact-card.red::before {
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    .fact-card.gold::before {
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .fact-card.teal::before {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .fact-card.green::before {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .fact-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .fact-card.red .fact-num {
+      color: var(--red);
+    }
+
+    .fact-card.gold .fact-num {
+      color: var(--gold);
+    }
+
+    .fact-card.teal .fact-num {
+      color: var(--accent);
+    }
+
+    .fact-card.green .fact-num {
+      color: var(--green);
+    }
+
+    .fact-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .fact-card p {
+      color: var(--muted);
+      font-size: 0.83rem;
+      line-height: 1.6;
+    }
+
+    .contact-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .contact-info h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-item {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(0, 229, 204, 0.07);
+      border: 1px solid rgba(0, 229, 204, 0.18);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .contact-item h4 {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .contact-item p {
+      font-size: 0.95rem;
+    }
+
+    #office-map {
+      height: 280px;
+      border-radius: 10px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+
+
+    .feedback-form {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 229, 204, 0.09);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .stars {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .star {
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: var(--border);
+      transition: color 0.2s;
+    }
+
+    .star:hover,
+    .star.active {
+      color: var(--gold);
+    }
+
+    #feedback-success {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    #feedback-success .success-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    #feedback-success h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--green);
+    }
+
+
+    .charts-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+
+    .charts-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .chart-tab {
+      padding: 0.5rem 1.2rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .chart-tab.active,
+    .chart-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 229, 204, 0.07);
+    }
+
+    .chart-panel {
+      display: none;
+    }
+
+    .chart-panel.active {
+      display: block;
+    }
+
+    .chart-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-box h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    .chart-box p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-box canvas {
+      max-height: 340px;
+    }
+
+    .charts-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+
+    .symptom-layout {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+
+    .symptom-intro {
+      background: var(--card);
+      border: 1px solid rgba(0, 229, 204, 0.2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .symptom-intro p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .symptom-intro strong {
+      color: var(--accent);
+    }
+
+    .symptom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 2rem;
+    }
+
+    .symptom-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .symptom-chip:hover {
+      border-color: rgba(0, 229, 204, 0.35);
+      color: var(--text);
+    }
+
+    .symptom-chip.checked {
+      background: rgba(0, 229, 204, 0.08);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip-check {
+      width: 15px;
+      height: 15px;
+      border: 1.5px solid var(--muted);
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .symptom-chip.checked .chip-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #050d0d;
+      font-weight: 900;
+    }
+
+    .checker-actions {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    #symptom-result {
+      display: none;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .result-card:hover {
+      border-color: rgba(0, 229, 204, 0.28);
+    }
+
+    .result-header {
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .result-virus-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .result-match-pct {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .match-high {
+      background: rgba(255, 82, 82, 0.14);
+      color: var(--red);
+    }
+
+    .match-medium {
+      background: rgba(255, 215, 64, 0.14);
+      color: var(--gold);
+    }
+
+    .match-low {
+      background: rgba(0, 230, 118, 0.14);
+      color: var(--green);
+    }
+
+    .result-bar-wrap {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      width: 120px;
+    }
+
+    .result-bar {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s ease;
+    }
+
+    .result-body {
+      padding: 0 1.25rem 1.25rem;
+      display: none;
+    }
+
+    .result-body.open {
+      display: block;
+    }
+
+    .result-matched-symptoms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.75rem 0;
+    }
+
+    .rsym {
+      font-size: 0.74rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      background: rgba(0, 229, 204, 0.08);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 204, 0.18);
+    }
+
+    .disclaimer-box {
+      background: rgba(255, 215, 64, 0.04);
+      border: 1px solid rgba(255, 215, 64, 0.18);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-top: 2rem;
+    }
+
+    .disclaimer-box p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .disclaimer-box strong {
+      color: var(--gold);
+    }
+
+    /* FOOTER */
+    .site-footer {
+      background: #040c0c;
+      border-top: 1px solid var(--border);
+      padding: 4rem 2rem 2rem;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .footer-brand p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.7;
+      max-width: 280px;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .social-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .social-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 229, 204, 0.07);
+    }
+
+    .footer-col h4 {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 0.6rem;
+    }
+
+    .footer-col ul li a {
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-col ul li a:hover {
+      color: var(--accent);
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 3rem auto 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-bottom p {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .badges {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .footer-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .footer-badge.who {
+      border-color: rgba(0, 229, 204, 0.32);
+      color: var(--accent);
+    }
+
+    .footer-badge.cdc {
+      border-color: rgba(0, 230, 118, 0.32);
+      color: var(--green);
+    }
+
+    /* HAMBURGER */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      padding: 8px;
+      gap: 5px;
+      transition: border-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .hamburger:hover {
+      border-color: var(--accent);
+    }
+
+    .hamburger span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--muted);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    .hamburger.open span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+      background: var(--accent);
+    }
+
+    .hamburger.open span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .hamburger.open span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+      background: var(--accent);
+    }
+
+    /* MOBILE NAV OVERLAY */
+    .mobile-nav-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 13, 13, 0.6);
+      z-index: 997;
+      backdrop-filter: blur(4px);
+    }
+
+    .mobile-nav-overlay.open {
+      display: block;
+    }
+
+    @media(max-width:768px) {
+
+      .about-layout,
+      .contact-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .virus-orb {
+        display: none;
+      }
+
+      .timeline::before {
+        left: 70px;
+      }
+
+      .timeline-year {
+        min-width: 60px;
+        font-size: 1rem;
+      }
+
+      .footer-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+
+      .footer-brand {
+        grid-column: 1 / -1;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .charts-duo {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        padding: 0 1rem;
+      }
+
+      .nav-alert {
+        font-size: 0.6rem;
+        padding: 0.2rem 0.55rem;
+        letter-spacing: 1px;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .nav-links {
+        display: flex !important;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: min(300px, 85vw);
+        height: 100vh;
+        background: rgba(7, 18, 18, 0.98);
+        backdrop-filter: blur(24px);
+        border-left: 1px solid var(--border);
+        padding: 80px 1.5rem 2rem;
+        gap: 0.25rem;
+        z-index: 998;
+        transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5);
+        overflow-y: auto;
+      }
+
+      .nav-links.open {
+        right: 0;
+      }
+
+      .nav-links li {
+        width: 100%;
+      }
+
+      .nav-links a {
+        display: block;
+        padding: 0.85rem 1rem;
+        font-size: 0.95rem;
+        color: var(--muted);
+        border-radius: 8px;
+        border: 1px solid transparent;
+        letter-spacing: 0.3px;
+        transition: all 0.2s;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--accent);
+        background: rgba(0, 229, 204, 0.06);
+        border-color: rgba(0, 229, 204, 0.18);
+      }
+
+      .nav-links a.active::after {
+        display: none;
+      }
+
+      .hero-stats {
+        gap: 1.5rem;
+      }
+
+      .stat-num {
+        font-size: 1.8rem;
+      }
+
+      .hero-content {
+        padding: 0 1.25rem;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.6rem, 11vw, 4rem);
+      }
+
+      .section-header {
+        padding: 2.5rem 1.25rem 1.5rem;
+      }
+
+      .cards-grid {
+        padding: 0 1.25rem 3rem;
+        grid-template-columns: 1fr;
+      }
+
+      .facts-grid {
+        padding: 0 1.25rem 3rem;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .symptom-layout {
+        padding: 0 1.25rem 3rem;
+      }
+
+      .feedback-form {
+        padding: 0 1.25rem 3rem;
+      }
+
+      .charts-layout {
+        padding: 0 1.25rem 3rem;
+      }
+
+      .timeline {
+        padding: 0 1.25rem 3rem;
+      }
+
+      .about-layout,
+      .contact-layout {
+        padding: 0 1.25rem 3rem;
+      }
+
+      .team-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media(max-width:480px) {
+      .footer-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .facts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-btns {
+        flex-direction: column;
+      }
+
+      .hero-btns .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .hero-stats {
+        gap: 1rem;
+      }
+
+      .checker-actions {
+        flex-direction: column;
+      }
+
+      .checker-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .symptom-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .nav-alert {
+        display: none;
+      }
+    }
+
+    @media(max-width:480px) {
+      .footer-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="mobile-nav-overlay" id="nav-overlay" onclick="closeMenu()"></div>
+  <nav>
+    <div class="nav-logo">Vertex System</div>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#" class="active" onclick="showSection('home');closeMenu()">Home</a></li>
+      <li><a href="#" onclick="showSection('about');closeMenu()">About</a></li>
+      <li><a href="#" onclick="showSection('types');closeMenu()">Virus Types</a></li>
+      <li><a href="#" onclick="showSection('timeline');closeMenu()">Timeline</a></li>
+      <li><a href="#" onclick="showSection('facts');closeMenu()">Facts</a></li>
+      <li><a href="#" onclick="showSection('charts');closeMenu()">Charts</a></li>
+      <li><a href="#" onclick="showSection('symptom');closeMenu()">Symptom Checker</a></li>
+      <li><a href="#" onclick="showSection('contact');closeMenu()">Contact</a></li>
+      <li><a href="#" onclick="showSection('feedback');closeMenu()">Feedback</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="nav-alert">● LIVE TRACKING</div>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <section id="home" class="active">
+    <div class="hero">
+      <div class="hero-grid"></div>
+      <div class="virus-orb"></div>
+      <div class="hero-content">
+        <div class="hero-badge">Vertex Systems Research Portal</div>
+        <h1>KNOW YOUR <span class="accent">VIRUS.</span><br>PROTECT YOUR WORLD.</h1>
+        <p>A comprehensive database of viruses, outbreaks, and pandemics. Understanding these microscopic threats is the
+          first step toward global health security.</p>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-num">200+</div>
+            <div class="stat-label">Virus Types</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">50M+</div>
+            <div class="stat-label">1918 Deaths</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">6.9M+</div>
+            <div class="stat-label">COVID Deaths</div>
+          </div>
+        </div>
+        <div class="hero-btns">
+          <a class="btn btn-primary" href="#" onclick="showSection('types')">Explore Viruses →</a>
+          <a class="btn btn-outline" href="#" onclick="showSection('symptom')">Symptom Checker</a>
+        </div>
+      </div>
+    </div>
+    <div class="section-header">
+      <h2>What Is a Virus?</h2>
+      <div class="line"></div>
+      <p>Viruses are submicroscopic infectious agents that replicate inside living organisms. Unlike bacteria, they
+        cannot reproduce on their own and require a host cell.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card" onclick="showVirus('influenza')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?w=600&q=80"
+            alt="Influenza" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag"><span class="severity high"></span>Pandemic</span>
+          <h3>Influenza (Spanish Flu)</h3>
+          <p>One of the deadliest pandemics in history, caused by the H1N1 influenza strain that swept across the globe.
+          </p>
+          <div class="card-meta"><span class="card-year">1918</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('hiv')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=600&q=80"
+            alt="HIV" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag"><span class="severity high"></span>Epidemic</span>
+          <h3>HIV / AIDS</h3>
+          <p>Human Immunodeficiency Virus attacks the immune system, leading to Acquired Immunodeficiency Syndrome.</p>
+          <div class="card-meta"><span class="card-year">1981</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('ebola')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1614935151651-0bea6508db6b?w=600&q=80"
+            alt="Ebola" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag"><span class="severity high"></span>Outbreak</span>
+          <h3>Ebola Virus</h3>
+          <p>A severe, often fatal illness with a case fatality rate of up to 90% in some outbreaks.</p>
+          <div class="card-meta"><span class="card-year">1976</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('covid')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1584118624012-df056829fbd0?w=600&q=80"
+            alt="COVID-19" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag"><span class="severity high"></span>Pandemic</span>
+          <h3>COVID-19 (SARS-CoV-2)</h3>
+          <p>A novel coronavirus that caused a global pandemic affecting millions and reshaping modern life.</p>
+          <div class="card-meta"><span class="card-year">2019</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('smallpox')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=600&q=80"
+            alt="Smallpox" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag"><span class="severity medium"></span>Eradicated</span>
+          <h3>Smallpox</h3>
+          <p>Once one of the most devastating diseases, now the first to be eradicated worldwide.</p>
+          <div class="card-meta"><span class="card-year">1796</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('zika')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80"
+            alt="Zika" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag"><span class="severity medium"></span>Outbreak</span>
+          <h3>Zika Virus</h3>
+          <p>A mosquito-borne flavivirus linked to microcephaly and neurological complications.</p>
+          <div class="card-meta"><span class="card-year">1947</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIRUS DETAIL OVERLAY -->
+  <div id="virus-detail-overlay"
+    style="display:none;position:fixed;inset:0;background:var(--bg);z-index:998;overflow-y:auto;padding-top:62px;">
+    <div style="max-width:900px;margin:0 auto;padding:2rem;">
+      <div class="back-btn" onclick="closeVirus()">← Back to Viruses</div>
+      <div id="virus-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-header">
+      <h2>About Us</h2>
+      <div class="line"></div>
+      <p>Vertex Systems — Dedicated to global virus research and public health awareness since 2010.</p>
+    </div>
+    <div class="about-layout">
+      <div class="about-text">
+        <h2>WHO WE ARE</h2>
+        <p>Vertex Systems is a leading research and technology firm specializing in epidemiological tracking, virus
+          analysis, and public health informatics. Our mission is to make complex scientific information accessible to
+          the public.</p>
+        <p>Founded by a team of virologists, data scientists, and public health experts, we work tirelessly to monitor
+          emerging viral threats, provide real-time data, and educate communities worldwide.</p>
+        <p>Our VirusWatch platform aggregates data from WHO, CDC, and regional health authorities to deliver accurate,
+          timely information on viral outbreaks across the globe.</p>
+        <div class="mission-card">
+          <h3>🎯 Our Mission</h3>
+          <p style="color:var(--muted);font-size:0.9rem;line-height:1.7;">To democratize access to critical virology
+            information, enabling individuals, healthcare professionals, and policymakers to make informed decisions
+            that protect public health globally.</p>
+        </div>
+      </div>
+      <div>
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-avatar">👨‍🔬</div>
+            <h4>Dr. Arjun Mehta</h4>
+            <p>Chief Virologist</p>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">👩‍💻</div>
+            <h4>Sarah Chen</h4>
+            <p>Data Scientist</p>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">👨‍⚕️</div>
+            <h4>Dr. James Okonkwo</h4>
+            <p>Epidemiologist</p>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">👩‍🏫</div>
+            <h4>Prof. Elena Vasquez</h4>
+            <p>Research Director</p>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;">
+          <div class="fact-card teal" style="margin-bottom:1rem;">
+            <div class="fact-num">14</div>
+            <h4>Years of Research</h4>
+            <p>Over a decade tracking viral patterns across 180+ countries.</p>
+          </div>
+          <div class="fact-card gold">
+            <div class="fact-num">50K+</div>
+            <h4>Data Points Daily</h4>
+            <p>Real-time monitoring from certified health institutions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TYPES -->
+  <section id="types">
+    <div class="section-header">
+      <h2>Types of Virus</h2>
+      <div class="line"></div>
+      <p>Viruses are classified by structure, genome type, host, and replication method. Click any virus to learn more.
+      </p>
+    </div>
+    <div class="cards-grid">
+      <div class="card" onclick="showVirus('influenza')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?w=600&q=80"
+            alt="Influenza" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag">RNA Virus</span>
+          <h3>Influenza (Spanish Flu)</h3>
+          <p>H1N1 strain — spread via respiratory droplets. Killed 50–100 million people in 1918–1919.</p>
+          <div class="card-meta"><span class="card-year">1918</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('hiv')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=600&q=80"
+            alt="HIV" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag">Retrovirus</span>
+          <h3>HIV / AIDS</h3>
+          <p>Lentivirus attacking CD4+ T-cells. 38.4 million people currently live with HIV worldwide.</p>
+          <div class="card-meta"><span class="card-year">1981</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('ebola')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1614935151651-0bea6508db6b?w=600&q=80"
+            alt="Ebola" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag">RNA Virus (Filovirus)</span>
+          <h3>Ebola Virus</h3>
+          <p>Filoviridae family. Transmitted through direct contact with body fluids of infected individuals.</p>
+          <div class="card-meta"><span class="card-year">1976</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('covid')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1584118624012-df056829fbd0?w=600&q=80"
+            alt="COVID-19" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag">Coronavirus (RNA)</span>
+          <h3>COVID-19 (SARS-CoV-2)</h3>
+          <p>Novel betacoronavirus. Caused the most impactful pandemic of the 21st century.</p>
+          <div class="card-meta"><span class="card-year">2019</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('smallpox')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=600&q=80"
+            alt="Smallpox" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag">DNA Virus (Poxvirus)</span>
+          <h3>Smallpox (Variola)</h3>
+          <p>Caused by Variola virus. Eradicated in 1980 through a global vaccination campaign by WHO.</p>
+          <div class="card-meta"><span class="card-year">Eradicated 1980</span><span class="card-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="showVirus('zika')">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80"
+            alt="Zika" loading="lazy">
+          <div class="card-img-overlay"></div>
+        </div>
+        <div class="card-body"><span class="card-tag">Flavivirus (RNA)</span>
+          <h3>Zika Virus</h3>
+          <p>Primarily spread by Aedes mosquitoes. Linked to microcephaly and Guillain-Barré syndrome.</p>
+          <div class="card-meta"><span class="card-year">1947 / 2015 Outbreak</span><span class="card-arrow">→</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section id="timeline">
+    <div class="section-header">
+      <h2>Year Wise Listing</h2>
+      <div class="line"></div>
+      <p>A chronological record of major virus outbreaks and pandemics throughout history.</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">1796</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>Smallpox Vaccine Developed <span class="timeline-badge tb-outbreak">Milestone</span></h4>
+          <p>Edward Jenner develops the first vaccine using cowpox, marking the beginning of modern immunology.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1918</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>Spanish Flu <span class="timeline-badge tb-pandemic">Pandemic</span></h4>
+          <p>H1N1 influenza sweeps the globe, infecting 500 million and killing 50–100 million in two years.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1957</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>Asian Flu <span class="timeline-badge tb-pandemic">Pandemic</span></h4>
+          <p>H2N2 influenza outbreak starting in China spreads globally, causing approximately 1.1 million deaths.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1976</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>Ebola First Identified <span class="timeline-badge tb-epidemic">Epidemic</span></h4>
+          <p>Ebola virus first identified near the Ebola River in what is now the Democratic Republic of the Congo.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1980</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>Smallpox Eradicated <span class="timeline-badge tb-outbreak">Milestone</span></h4>
+          <p>WHO declares smallpox eradicated — the first and only human disease eliminated globally.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1981</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>HIV/AIDS Epidemic <span class="timeline-badge tb-pandemic">Pandemic</span></h4>
+          <p>First cases of AIDS reported in the US. HIV/AIDS has since claimed over 36 million lives worldwide.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2003</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>SARS Outbreak <span class="timeline-badge tb-epidemic">Epidemic</span></h4>
+          <p>Severe Acute Respiratory Syndrome emerges in Asia, infecting 8,098 and killing 774 across 37 countries.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2009</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>Swine Flu H1N1 <span class="timeline-badge tb-pandemic">Pandemic</span></h4>
+          <p>New strain of H1N1 causes a global pandemic, infecting over 700 million people.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2014</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>Ebola West Africa <span class="timeline-badge tb-epidemic">Epidemic</span></h4>
+          <p>Largest Ebola outbreak sweeps West Africa with 28,616 cases and 11,310 deaths.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2015</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>Zika Outbreak <span class="timeline-badge tb-epidemic">Epidemic</span></h4>
+          <p>Zika spreads rapidly across the Americas, linked to a surge in microcephaly cases in Brazil.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2019</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>COVID-19 <span class="timeline-badge tb-pandemic">Pandemic</span></h4>
+          <p>SARS-CoV-2 emerges in Wuhan, China — deadliest pandemic of the 21st century with 6.9M+ deaths.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FACTS -->
+  <section id="facts">
+    <div class="section-header">
+      <h2>Facts &amp; Figures</h2>
+      <div class="line"></div>
+      <p>The staggering scale of damage caused by viral outbreaks throughout human history.</p>
+    </div>
+    <div class="facts-grid">
+      <div class="fact-card red">
+        <div class="fact-num">100M</div>
+        <h4>Spanish Flu Deaths (1918)</h4>
+        <p>The H1N1 pandemic remains the deadliest in modern history, killing 50–100 million in just two years.</p>
+      </div>
+      <div class="fact-card gold">
+        <div class="fact-num">36M+</div>
+        <h4>HIV/AIDS Deaths</h4>
+        <p>Since 1981, HIV/AIDS has claimed over 36 million lives, with 38.4 million currently living with HIV.</p>
+      </div>
+      <div class="fact-card teal">
+        <div class="fact-num">6.9M+</div>
+        <h4>COVID-19 Official Deaths</h4>
+        <p>True toll estimated at 15–20 million excess deaths globally between 2020 and 2023.</p>
+      </div>
+      <div class="fact-card green">
+        <div class="fact-num">650M</div>
+        <h4>Annual Flu Infections</h4>
+        <p>Influenza infects 290–650 million people annually, causing up to 650,000 respiratory deaths.</p>
+      </div>
+      <div class="fact-card red">
+        <div class="fact-num">90%</div>
+        <h4>Ebola Fatality Rate</h4>
+        <p>Some Ebola strains have a case fatality rate up to 90% without treatment.</p>
+      </div>
+      <div class="fact-card gold">
+        <div class="fact-num">300M</div>
+        <h4>Smallpox Deaths (20th C.)</h4>
+        <p>Smallpox killed an estimated 300 million people in the 20th century before eradication in 1980.</p>
+      </div>
+      <div class="fact-card teal">
+        <div class="fact-num">$16T</div>
+        <h4>COVID-19 Economic Loss</h4>
+        <p>COVID-19 cost the global economy over $16 trillion by end of 2023.</p>
+      </div>
+      <div class="fact-card green">
+        <div class="fact-num">200+</div>
+        <h4>Known Virus Families</h4>
+        <p>Scientists have identified 200+ virus families, with 1.67 million unknown viruses estimated in wildlife.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARTS SECTION -->
+  <section id="charts">
+    <div class="section-header">
+      <h2>Statistics &amp; Charts</h2>
+      <div class="line"></div>
+      <p>Visual data on pandemic death tolls, infection rates, transmission patterns, and global impact.</p>
+    </div>
+    <div class="charts-layout">
+      <div class="charts-tabs">
+        <button class="chart-tab active" onclick="switchTab('deaths',this)">Death Tolls</button>
+        <button class="chart-tab" onclick="switchTab('spread',this)">Infection Spread</button>
+        <button class="chart-tab" onclick="switchTab('fatality',this)">Fatality Rates</button>
+        <button class="chart-tab" onclick="switchTab('covid',this)">COVID Timeline</button>
+      </div>
+      <div class="chart-panel active" id="panel-deaths">
+        <div class="chart-box">
+          <h3>Estimated Deaths by Major Pandemic</h3>
+          <p>Historical death tolls from the world's most devastating viral outbreaks (in millions)</p><canvas
+            id="chart-deaths"></canvas>
+        </div>
+        <div class="charts-duo">
+          <div class="chart-box">
+            <h3>Deaths by Decade (20th–21st C.)</h3>
+            <p>Cumulative virus-related mortality per decade</p><canvas id="chart-decades"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Deaths by Virus Type</h3>
+            <p>Proportion of all-time pandemic deaths by pathogen</p><canvas id="chart-pie"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="chart-panel" id="panel-spread">
+        <div class="chart-box">
+          <h3>COVID-19 Cumulative Cases by Region (2020–2023)</h3>
+          <p>Confirmed cases in millions across major regions</p><canvas id="chart-covid-cases"></canvas>
+        </div>
+        <div class="charts-duo">
+          <div class="chart-box">
+            <h3>R0 Reproduction Numbers</h3>
+            <p>Average people infected by one carrier (higher = more contagious)</p><canvas id="chart-r0"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Transmission Routes</h3>
+            <p>How major viruses spread between hosts (scale 1–10)</p><canvas id="chart-transmission"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="chart-panel" id="panel-fatality">
+        <div class="chart-box">
+          <h3>Case Fatality Rates Comparison (%)</h3>
+          <p>Percentage of confirmed cases resulting in death (without treatment where applicable)</p><canvas
+            id="chart-cfr"></canvas>
+        </div>
+        <div class="charts-duo">
+          <div class="chart-box">
+            <h3>Age Risk Distribution — COVID-19</h3>
+            <p>Mortality risk by age group</p><canvas id="chart-age"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Vaccine Effectiveness (%)</h3>
+            <p>Reduction in severe disease and death with vaccination</p><canvas id="chart-vaccine"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="chart-panel" id="panel-covid">
+        <div class="chart-box">
+          <h3>COVID-19 Weekly Deaths — Global (2020–2022)</h3>
+          <p>Weekly reported deaths across pandemic waves (thousands)</p><canvas id="chart-waves"></canvas>
+        </div>
+        <div class="charts-duo">
+          <div class="chart-box">
+            <h3>Vaccination Progress by Region (2022)</h3>
+            <p>% of population fully vaccinated</p><canvas id="chart-vax"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Top 5 Countries — Total Cases (millions)</h3>
+            <p>Cumulative confirmed COVID-19 cases by country</p><canvas id="chart-countries"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYMPTOM CHECKER -->
+  <section id="symptom">
+    <div class="section-header">
+      <h2>Symptom Checker</h2>
+      <div class="line"></div>
+      <p>Select your symptoms to see which viruses may match. For emergencies, contact a healthcare professional
+        immediately.</p>
+    </div>
+    <div class="symptom-layout">
+      <div class="symptom-intro">
+        <p><strong><svg viewBox="0 0 24 24"
+              style="width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:4px;">
+              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg> Important Disclaimer:</strong> This tool is for <strong>educational purposes only</strong> and does
+          not constitute medical advice. Always consult a qualified healthcare provider for diagnosis and treatment.
+          Symptoms may overlap between many conditions.</p>
+      </div>
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;margin-bottom:1rem;color:var(--accent);">SELECT
+        YOUR SYMPTOMS</h3>
+      <div class="symptom-grid" id="symptom-grid"></div>
+      <div class="checker-actions">
+        <button class="btn btn-primary" onclick="runChecker()">Analyze Symptoms →</button>
+        <button class="btn btn-outline" onclick="clearSymptoms()">Clear All</button>
+      </div>
+      <div id="symptom-result"></div>
+      <div class="disclaimer-box">
+        <p><strong><svg viewBox="0 0 24 24"
+              style="width:18px;height:18px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:4px;">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+              <line x1="12" y1="12" x2="12" y2="17" />
+              <line x1="9.5" y1="14.5" x2="14.5" y2="14.5" />
+            </svg> Emergency Signs:</strong> If you experience difficulty breathing, persistent chest pain, confusion,
+          inability to stay awake, or bluish lips — call emergency services immediately.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-header">
+      <h2>Contact Us</h2>
+      <div class="line"></div>
+      <p>Reach out to Vertex Systems for research partnerships, media inquiries, or general information.</p>
+    </div>
+    <div class="contact-layout">
+      <div class="contact-info">
+        <h3>VERTEX SYSTEMS OFFICES</h3>
+        <div class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg></div>
+          <div>
+            <h4>Headquarters</h4>
+            <p>Vertex Systems Tower, 42 Innovation Drive, Mumbai, Maharashtra 400001, India</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
+            </svg></div>
+          <div>
+            <h4>International Office</h4>
+            <p>350 Fifth Avenue, Suite 4100, New York, NY 10118, USA</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24">
+              <path
+                d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.76a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" />
+            </svg></div>
+          <div>
+            <h4>Phone</h4>
+            <p>+91 22 4000 1234 (India) | +1 212 555 0100 (USA)</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg></div>
+          <div>
+            <h4>Email</h4>
+            <p><a href="/cdn-cgi/l/email-protection" class="__cf_email__"
+                data-cfemail="66050908120705122610031412031e151f1512030b15480f09">[email&#160;protected]</a></p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg></div>
+          <div>
+            <h4>Office Hours</h4>
+            <p>Mon–Fri: 9:00 AM – 6:00 PM IST</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div id="office-map">
+          <div style="text-align:center;">
+            <div class="office-map-pin" style="margin-bottom:0.5rem;"><svg viewBox="0 0 24 24">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg></div>
+            <p><strong id="geo-location-text" style="color:var(--accent);">Loading your location...</strong></p>
+            <small id="geo-coords" style="color:var(--muted);"></small>
+            <div
+              style="margin-top:1rem;background:var(--card);border-radius:8px;padding:1rem;width:85%;text-align:left;border:1px solid var(--border);">
+              <p
+                style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+                <svg viewBox="0 0 24 24"
+                  style="width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg> Vertex Systems HQ</p>
+              <p style="font-size:0.78rem;color:var(--muted);">42 Innovation Drive, Mumbai</p>
+              <p style="font-size:0.78rem;color:var(--muted);">Lat: 19.0760° N | Lng: 72.8777° E</p>
+            </div>
+          </div>
+        </div>
+        <div
+          style="margin-top:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;">
+          <h4 style="margin-bottom:1rem;font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--accent);">QUICK
+            INQUIRY</h4>
+          <div class="form-group"><label>Your Name</label><input type="text" id="ct-name" placeholder="Enter your name">
+          </div>
+          <div class="form-group"><label>Email</label><input type="email" id="ct-email" placeholder="your@email.com">
+          </div>
+          <div class="form-group"><label>Subject</label><input type="text" id="ct-subject"
+              placeholder="Research inquiry, media, etc."></div>
+          <div class="form-group"><label>Message</label><textarea id="ct-msg" rows="3"
+              placeholder="Your message..."></textarea></div>
+          <button class="btn btn-primary" onclick="submitContact()" style="width:100%;justify-content:center;">Send
+            Message</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section id="feedback">
+    <div class="section-header">
+      <h2>Feedback</h2>
+      <div class="line"></div>
+      <p>Help us improve VirusWatch by sharing your experience and suggestions.</p>
+    </div>
+    <div class="feedback-form">
+      <div id="feedback-form-content">
+        <div class="form-group"><label>Your Name</label><input type="text" id="fb-name"
+            placeholder="Enter your full name"></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="fb-email"
+            placeholder="your@email.com"></div>
+        <div class="form-group"><label>How useful was this website?</label>
+          <div class="stars"><span class="star" onclick="rate(1)">★</span><span class="star"
+              onclick="rate(2)">★</span><span class="star" onclick="rate(3)">★</span><span class="star"
+              onclick="rate(4)">★</span><span class="star" onclick="rate(5)">★</span></div>
+        </div>
+        <div class="form-group"><label>Which section did you find most helpful?</label>
+          <select id="fb-section">
+            <option value="">Select a section...</option>
+            <option>Home / Overview</option>
+            <option>Types of Virus</option>
+            <option>Year Wise Listing</option>
+            <option>Facts &amp; Figures</option>
+            <option>Charts &amp; Statistics</option>
+            <option>Symptom Checker</option>
+            <option>Contact Information</option>
+          </select>
+        </div>
+        <div class="form-group"><label>What information would you like to see added?</label><textarea
+            id="fb-suggestions" placeholder="Suggest topics, viruses, or features..."></textarea></div>
+        <div class="form-group"><label>Overall Comments</label><textarea id="fb-comments"
+            placeholder="Share your overall experience with VirusWatch..."></textarea></div>
+        <button class="btn btn-primary" onclick="submitFeedback()"
+          style="width:100%;justify-content:center;font-size:1rem;padding:1rem;">Submit Feedback</button>
+      </div>
+      <div id="feedback-success">
+        <div class="success-icon"><svg viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg></div>
+        <h3>THANK YOU FOR YOUR FEEDBACK!</h3>
+        <p style="color:var(--muted);margin-top:0.5rem;">Your input helps us improve VirusWatch for the global
+          community.</p>
+        <button class="btn btn-outline" style="margin-top:2rem;" onclick="resetFeedback()">Submit Another
+          Response</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">VirusWatch</div>
+        <p>A Vertex Systems research portal providing comprehensive data on viruses, outbreaks, and pandemics.
+          Empowering communities with accurate, science-backed public health information.</p>
+        <div class="footer-social">
+          <a class="social-btn" href="#" title="Twitter/X">𝕏</a>
+          <a class="social-btn" href="#" title="LinkedIn">in</a>
+          <a class="social-btn" href="#" title="GitHub">⌥</a>
+          <a class="social-btn" href="#" title="Email">✉</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#" onclick="showSection('home')">Home</a></li>
+          <li><a href="#" onclick="showSection('types')">Types of Virus</a></li>
+          <li><a href="#" onclick="showSection('timeline')">Timeline</a></li>
+          <li><a href="#" onclick="showSection('facts')">Facts &amp; Figures</a></li>
+          <li><a href="#" onclick="showSection('charts')">Charts &amp; Stats</a></li>
+          <li><a href="#" onclick="showSection('symptom')">Symptom Checker</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Organization</h4>
+        <ul>
+          <li><a href="#" onclick="showSection('about')">About Us</a></li>
+          <li><a href="#" onclick="showSection('contact')">Contact Us</a></li>
+          <li><a href="#" onclick="showSection('feedback')">Feedback</a></li>
+          <li><a href="#">Research Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="https://www.who.int" target="_blank" rel="noopener">WHO Portal</a></li>
+          <li><a href="https://www.cdc.gov" target="_blank" rel="noopener">CDC Database</a></li>
+          <li><a href="#">Outbreak Alerts</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 Vertex Systems. All rights reserved. Data sourced from WHO, CDC &amp; certified health institutions.</p>
+      <div class="badges">
+        <span class="footer-badge who">WHO Aligned</span>
+        <span class="footer-badge cdc">CDC Data</span>
+        <span class="footer-badge">Science-Backed</span>
+      </div>
+    </div>
+  </footer>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+  <script>
+    const viruses = {
+      influenza: { name: "Influenza — Spanish Flu", bg: "linear-gradient(135deg,#071212,#0b2a2a)", tag: "RNA Virus · H1N1 · Pandemic", year: "1918–1919", origin: "United States (Kansas), France, Spain", lat: 39.0997, lng: -94.5786, locationStr: "Camp Funston, Kansas, USA", spread: "The 1918 influenza pandemic spread via respiratory droplets and aerosols across all continents in three waves. Troop movements during WWI accelerated global transmission. Within months it reached remote Pacific islands and Arctic communities.", deaths: "50–100 million deaths globally (3–5% of world population). 500 million infected — one-third of humanity at the time.", precautions: ["Isolation of infected individuals", "Avoid crowded public spaces during outbreaks", "Annual influenza vaccination", "Wear masks in high-transmission environments", "Frequent handwashing and respiratory hygiene", "Early antiviral treatment (oseltamivir/zanamivir)"], description: "The 1918 Spanish Flu pandemic remains the most devastating infectious disease event in recorded human history. Caused by an H1N1 influenza A virus, it killed the young and healthy (ages 20–40) rather than the elderly, possibly due to a cytokine storm response." },
+      hiv: { name: "HIV / AIDS", bg: "linear-gradient(135deg,#071212,#0b2a1a)", tag: "Retrovirus · Lentivirus · Pandemic", year: "1981 (first reported)", origin: "Central Africa (Congo region)", lat: -4.3276, lng: 15.3136, locationStr: "Democratic Republic of Congo, Central Africa", spread: "HIV spreads through contact with infected blood, breast milk, and sexual fluids. Primary routes include unprotected sexual intercourse, sharing of needles, mother-to-child transmission, and blood transfusions.", deaths: "36+ million deaths since 1981. Currently 38.4 million people live with HIV worldwide. 1.5 million new infections in 2021.", precautions: ["Use condoms consistently", "Regular HIV testing", "Pre-exposure prophylaxis (PrEP)", "Never share needles", "Antiretroviral therapy (ART)", "Blood supply screening"], description: "HIV attacks and destroys the immune system, targeting CD4+ T-cells. Without treatment, HIV progresses to AIDS. It originated from zoonotic transmission of Simian Immunodeficiency Virus (SIV) from chimpanzees to humans in Central Africa." },
+      ebola: { name: "Ebola Virus Disease", bg: "linear-gradient(135deg,#071212,#0d1f0d)", tag: "RNA Virus · Filovirus · Outbreak", year: "1976 (first identified)", origin: "Yambuku, Democratic Republic of Congo", lat: 2.1975, lng: 23.3893, locationStr: "Yambuku, DRC (near Ebola River)", spread: "Ebola spreads through direct contact with blood, secretions, and bodily fluids of infected people and animals. It enters through broken skin or mucous membranes. Fruit bats are natural hosts.", deaths: "2014–2016 West Africa: 11,310 deaths from 28,616 cases. CFR: 25–90% depending on strain. Total historical deaths: ~15,000+.", precautions: ["Avoid contact with blood/body fluids", "Full PPE for healthcare workers", "Safe burial practices", "Contact tracing and isolation", "Avoid bushmeat in endemic regions", "rVSV-ZEBOV vaccine now available"], description: "Ebola virus disease (EVD) causes hemorrhagic fever with symptoms including fever, fatigue, muscle pain, vomiting, diarrhea, and bleeding. The 2014–2016 West African outbreak was the largest in history." },
+      covid: { name: "COVID-19 (SARS-CoV-2)", bg: "linear-gradient(135deg,#050d0d,#071e2a)", tag: "Betacoronavirus · RNA Virus · Pandemic", year: "December 2019", origin: "Wuhan, Hubei Province, China", lat: 30.5928, lng: 114.3055, locationStr: "Wuhan, Hubei, China", spread: "COVID-19 spreads primarily through respiratory droplets and aerosols. Close contact in enclosed, poorly ventilated spaces poses the highest risk. Highly transmissible variants (Delta, Omicron) dramatically increased global spread.", deaths: "6.9 million+ confirmed deaths globally. WHO estimates 14.9 million excess deaths in 2020–2021 alone.", precautions: ["COVID-19 vaccination + boosters", "Wear masks in high-risk settings", "Maintain good ventilation", "Good hand hygiene", "Isolate when sick", "Antivirals for high-risk patients"], description: "SARS-CoV-2 was declared a pandemic by WHO on March 11, 2020. It caused unprecedented global disruption. The mRNA vaccine technology deployed represents a landmark in medical history, developed in under a year." },
+      smallpox: { name: "Smallpox (Variola)", bg: "linear-gradient(135deg,#071212,#1a1a07)", tag: "DNA Virus · Poxvirus · Eradicated", year: "~10,000 BCE (ancient)", origin: "Northeast Africa / Indian subcontinent", lat: 20.5937, lng: 78.9629, locationStr: "Indian Subcontinent / Northeast Africa", spread: "Smallpox spread through respiratory droplets and direct contact with infected skin lesions or contaminated materials. It required prolonged face-to-face contact for transmission.", deaths: "300 million deaths in the 20th century alone. 400 million in the 18th century. 30% fatality rate in adults.", precautions: ["Vaccination (now only for lab workers)", "Variola secured in two WHO-authorized labs", "Routine vaccination ended in 1972", "Vaccinia immune globulin for complications"], description: "Smallpox caused by Variola major had a 30% fatality rate with disfiguring pustular rash. Edward Jenner's 1796 vaccine was the first ever developed. Declared eradicated in 1980 through the WHO Global Programme." },
+      zika: { name: "Zika Virus", bg: "linear-gradient(135deg,#050d0d,#0a0a1a)", tag: "Flavivirus · RNA Virus · Outbreak", year: "1947 (first isolated)", origin: "Zika Forest, Uganda", lat: 0.3476, lng: 32.5825, locationStr: "Zika Forest, Entebbe, Uganda", spread: "Zika is primarily transmitted through Aedes mosquito bites. It can also be transmitted sexually and from mother to fetus during pregnancy. It is the only mosquito-borne flavivirus known to cause birth defects.", deaths: "Rarely fatal directly, but caused 2,600+ microcephaly cases in Brazil during 2015–2016. Associated with Guillain-Barré syndrome.", precautions: ["Use insect repellents", "Wear long sleeves/pants in mosquito areas", "Screen windows and doors", "Eliminate standing water", "Use condoms", "Pregnant women avoid Zika areas"], description: "Zika was first isolated in 1947 in Uganda. The 2015–2016 Brazil outbreak transformed global understanding — revealing it could cause severe fetal birth defects, prompting a WHO Public Health Emergency of International Concern." }
+    };
+
+    let currentRating = 0;
+
+    function showSection(id) {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('onclick') && a.getAttribute('onclick').includes("'" + id + "'")) { a.classList.add('active'); }
+      });
+      document.getElementById(id).classList.add('active');
+      document.getElementById('virus-detail-overlay').style.display = 'none';
+      if (event) event.preventDefault();
+      window.scrollTo(0, 0);
+      if (id === 'contact') initContactMap();
+      if (id === 'charts') setTimeout(initCharts, 100);
+      if (id === 'symptom') initSymptomChecker();
+    }
+
+    function showVirus(id) {
+      const v = viruses[id]; if (!v) return;
+      document.getElementById('virus-detail-content').innerHTML = `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:2rem;">
+      <div style="height:200px;display:flex;align-items:center;justify-content:center;background:${v.bg};"><svg viewBox="0 0 24 24" style="width:90px;height:90px;stroke:rgba(0,229,204,0.55);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="3"/><path d="M12 9a3 3 0 000 6"/><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="1"/><line x1="12" y1="23" x2="12" y2="21"/><line x1="3" y1="12" x2="1" y2="12"/><line x1="23" y1="12" x2="21" y2="12"/><line x1="5.636" y1="5.636" x2="4.222" y2="4.222"/><line x1="19.778" y1="19.778" x2="18.364" y2="18.364"/><line x1="5.636" y1="18.364" x2="4.222" y2="19.778"/><line x1="19.778" y1="4.222" x2="18.364" y2="5.636"/></svg></div>
+      <div style="padding:2rem;">
+        <div class="card-tag">${v.tag}</div>
+        <h1 style="font-family:'Bebas Neue',sans-serif;font-size:2.8rem;margin:0.5rem 0 1rem;">${v.name}</h1>
+        <p style="color:var(--muted);line-height:1.8;">${v.description}</p>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item"><label><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:4px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Year Originated</label><span>${v.year}</span></div>
+      <div class="detail-item"><label><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> Origin</label><span>${v.origin}</span></div>
+      <div class="detail-item"><label><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:4px;"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Death Toll</label><span>${v.deaths.split('.')[0]}</span></div>
+    </div>
+    <div class="detail-section"><h3><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> Spread of Disease</h3><p>${v.spread}</p></div>
+    <div class="detail-section"><h3><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M9 14l2 2 4-4"/></svg> Precautions</h3><ul class="precaution-list">${v.precautions.map(p => `<li>${p}</li>`).join('')}</ul></div>
+    <div class="detail-section"><h3><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Impact &amp; Deaths</h3><p>${v.deaths}</p></div>
+    <div class="detail-section"><h3><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Origin Location</h3>
+      <div id="virus-map"><div style="text-align:center;padding:1rem;">
+        <p style="font-weight:600;color:var(--text);">${v.locationStr}</p>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:0.3rem;">Lat: ${v.lat}° | Lng: ${v.lng}°</p>
+        <div style="margin-top:1rem;"><a href="https://www.google.com/maps?q=${v.lat},${v.lng}" target="_blank" class="btn btn-outline" style="font-size:0.8rem;padding:0.4rem 0.9rem;">View on Google Maps ↗</a></div>
+      </div></div>
+    </div>`;
+      document.getElementById('virus-detail-overlay').style.display = 'block';
+      window.scrollTo(0, 0);
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          const m = document.getElementById('virus-map');
+          if (m) m.innerHTML = `<div style="text-align:center;padding:1rem;">
+        <p style="font-weight:600;color:var(--text);">Origin: ${v.locationStr}</p>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem;">Lat: ${v.lat}° | Lng: ${v.lng}°</p>
+        <div style="margin-top:0.5rem;padding:0.5rem 1rem;background:rgba(0,229,204,0.07);border:1px solid rgba(0,229,204,0.18);border-radius:6px;display:inline-block;">
+          <p style="font-size:0.78rem;color:var(--accent);display:flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="3"/><path d="M12 9a3 3 0 000 6"/><circle cx="12" cy="12" r="9"/></svg> Your location: ${pos.coords.latitude.toFixed(2)}°, ${pos.coords.longitude.toFixed(2)}°</p>
+        </div>
+        <div style="margin-top:0.75rem;"><a href="https://www.google.com/maps?q=${v.lat},${v.lng}" target="_blank" class="btn btn-outline" style="font-size:0.8rem;padding:0.4rem 0.9rem;">View on Google Maps ↗</a></div>
+      </div>`;
+        });
+      }
+    }
+
+    function closeVirus() { document.getElementById('virus-detail-overlay').style.display = 'none'; }
+
+    function initContactMap() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('geo-location-text').textContent = 'Your Location Detected';
+        document.getElementById('geo-coords').textContent = `Lat: ${pos.coords.latitude.toFixed(4)}° | Lng: ${pos.coords.longitude.toFixed(4)}°`;
+      }, () => { document.getElementById('geo-location-text').textContent = 'Enable location access'; });
+    }
+
+    function rate(n) { currentRating = n; document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < n)); }
+
+    function validateField(input, regex, errorMsg) {
+      const val = input.value.trim();
+      let errEl = input.parentElement.querySelector('.field-error');
+      if (!errEl) {
+        errEl = document.createElement('span');
+        errEl.className = 'field-error';
+        input.parentElement.appendChild(errEl);
+      }
+      if (!val) {
+        input.classList.add('invalid'); input.classList.remove('valid');
+        errEl.textContent = 'This field is required.'; errEl.classList.add('show');
+        return false;
+      }
+      if (regex && !regex.test(val)) {
+        input.classList.add('invalid'); input.classList.remove('valid');
+        errEl.textContent = errorMsg; errEl.classList.add('show');
+        return false;
+      }
+      input.classList.remove('invalid'); input.classList.add('valid');
+      errEl.classList.remove('show');
+      return true;
+    }
+
+    function submitFeedback() {
+      const nameEl = document.getElementById('fb-name');
+      const emailEl = document.getElementById('fb-email');
+      const nameRegex = /^[A-Za-z\s'-]{2,60}$/;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      const nameOk = validateField(nameEl, nameRegex, 'Please enter a valid name (letters only, 2–60 chars).');
+      const emailOk = validateField(emailEl, emailRegex, 'Please enter a valid email address.');
+      if (!nameOk || !emailOk) return;
+      document.getElementById('feedback-form-content').style.display = 'none';
+      document.getElementById('feedback-success').style.display = 'block';
+    }
+
+    function resetFeedback() {
+      ['fb-name', 'fb-email', 'fb-suggestions', 'fb-comments'].forEach(id => document.getElementById(id).value = '');
+      document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+      currentRating = 0;
+      document.getElementById('feedback-form-content').style.display = 'block';
+      document.getElementById('feedback-success').style.display = 'none';
+    }
+
+    function submitContact() {
+      const nameEl = document.getElementById('ct-name');
+      const emailEl = document.getElementById('ct-email');
+      const subjectEl = document.getElementById('ct-subject');
+      const msgEl = document.getElementById('ct-msg');
+      const nameRegex = /^[A-Za-z\s'-]{2,60}$/;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      const subjectRegex = /^.{3,120}$/;
+      const msgRegex = /^[\s\S]{10,2000}$/;
+      const ok = [
+        validateField(nameEl, nameRegex, 'Enter a valid name (2–60 letters).'),
+        validateField(emailEl, emailRegex, 'Enter a valid email address.'),
+        validateField(subjectEl, subjectRegex, 'Subject must be 3–120 characters.'),
+        validateField(msgEl, msgRegex, 'Message must be 10–2000 characters.')
+      ];
+      if (ok.every(Boolean)) alert('Thank you! Your inquiry has been sent to Vertex Systems. We will respond within 1–2 business days.');
+    }
+
+    document.querySelectorAll('.nav-links a').forEach(l => {
+      l.addEventListener('click', function () {
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Live regex validation feedback
+    document.addEventListener('input', function (e) {
+      const t = e.target;
+      if (!t.matches('input[type="text"], input[type="email"], textarea')) return;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      const nameRegex = /^[A-Za-z\s'-]{2,60}$/;
+      const errEl = t.parentElement.querySelector('.field-error');
+      if (t.value.trim() === '') { t.classList.remove('valid', 'invalid'); if (errEl) errEl.classList.remove('show'); return; }
+      if (t.type === 'email') { validateField(t, emailRegex, 'Enter a valid email address.'); return; }
+      if (t.id === 'fb-name' || t.placeholder === 'Enter your name' || t.placeholder === 'Enter your full name') { validateField(t, nameRegex, 'Enter a valid name (2–60 letters).'); return; }
+      if (t.value.trim().length >= 2) { t.classList.add('valid'); t.classList.remove('invalid'); if (errEl) errEl.classList.remove('show'); }
+    });
+
+    // ===== CHARTS =====
+    const CC = { c: 'rgba(0,229,204,0.75)', cb: '#00e5cc', g: 'rgba(0,230,118,0.75)', gb: '#00e676', gd: 'rgba(255,215,64,0.75)', gdb: '#ffd740', r: 'rgba(255,82,82,0.75)', rb: '#ff5252', b: 'rgba(0,188,212,0.75)', bb: '#00bcd4', p: 'rgba(179,136,255,0.75)', pb: '#b388ff' };
+    const SCALE = { x: { ticks: { color: '#5a8a85' }, grid: { color: 'rgba(0,229,204,0.055)' } }, y: { ticks: { color: '#5a8a85' }, grid: { color: 'rgba(0,229,204,0.055)' } } };
+    const LEGEND = { labels: { color: '#5a8a85', font: { family: "'DM Sans',sans-serif", size: 11 } } };
+    let chartsReady = false;
+
+    function initCharts() {
+      if (chartsReady) return; chartsReady = true;
+
+      new Chart(document.getElementById('chart-deaths'), {
+        type: 'bar', data: {
+          labels: ['Smallpox\n(20th C.)', 'Spanish Flu\n1918', 'HIV/AIDS', 'Black Plague\n(est.)', 'COVID-19', 'Asian Flu\n1957', 'Swine Flu\n2009'],
+          datasets: [{ label: 'Deaths (millions)', data: [300, 75, 36, 50, 6.9, 1.1, 0.57], backgroundColor: [CC.p, CC.r, CC.gd, CC.g, CC.c, CC.b, CC.g], borderWidth: 0, borderRadius: 6 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { ...SCALE, y: { ...SCALE.y, title: { display: true, text: 'Deaths (Millions)', color: '#5a8a85' } } } }
+      });
+
+      new Chart(document.getElementById('chart-decades'), {
+        type: 'line', data: {
+          labels: ['1900s', '1910s', '1920s', '1930s', '1940s', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'],
+          datasets: [{ label: 'Deaths (millions)', data: [2, 55, 5, 3, 4, 8, 5, 3, 15, 20, 12, 25, 40], fill: true, backgroundColor: 'rgba(0,229,204,0.06)', borderColor: CC.cb, tension: 0.4, pointBackgroundColor: CC.cb, pointRadius: 4 }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: LEGEND.labels } }, scales: SCALE }
+      });
+
+      new Chart(document.getElementById('chart-pie'), {
+        type: 'doughnut', data: {
+          labels: ['Smallpox', 'Spanish Flu', 'HIV/AIDS', 'COVID-19', 'Influenza (other)', 'Other'],
+          datasets: [{ data: [300, 75, 36, 7, 30, 52], backgroundColor: [CC.p, CC.r, CC.gd, CC.c, CC.b, CC.g], borderColor: '#0b1a1a', borderWidth: 2 }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: LEGEND.labels } } }
+      });
+
+      new Chart(document.getElementById('chart-covid-cases'), {
+        type: 'line', data: {
+          labels: ['Jan 20', 'Apr 20', 'Jul 20', 'Oct 20', 'Jan 21', 'Apr 21', 'Jul 21', 'Oct 21', 'Jan 22', 'Apr 22', 'Jul 22', 'Oct 22', 'Jan 23'],
+          datasets: [
+            { label: 'Americas', data: [0, 3, 14, 24, 36, 52, 65, 80, 120, 160, 175, 185, 190], borderColor: CC.rb, backgroundColor: 'rgba(255,82,82,0.05)', fill: true, tension: 0.4, pointRadius: 0 },
+            { label: 'Europe', data: [0, 1, 5, 12, 25, 42, 55, 70, 100, 130, 140, 145, 148], borderColor: CC.cb, backgroundColor: 'rgba(0,229,204,0.05)', fill: true, tension: 0.4, pointRadius: 0 },
+            { label: 'Asia-Pacific', data: [0, 0.2, 3, 12, 20, 38, 60, 88, 130, 165, 185, 205, 220], borderColor: CC.gb, backgroundColor: 'rgba(0,230,118,0.05)', fill: true, tension: 0.4, pointRadius: 0 }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: LEGEND.labels } }, scales: { ...SCALE, y: { ...SCALE.y, title: { display: true, text: 'Cases (Millions)', color: '#5a8a85' } } } }
+      });
+
+      new Chart(document.getElementById('chart-r0'), {
+        type: 'bar', data: {
+          labels: ['Measles', 'Omicron', 'Chickenpox', 'Mumps', 'Polio', 'Delta', 'Smallpox', 'Influenza', 'Ebola', 'SARS'],
+          datasets: [{ label: 'R0', data: [15, 10, 10, 7, 6, 5, 5, 3, 2, 3], backgroundColor: [CC.p, CC.c, CC.gd, CC.g, CC.b, CC.c, CC.r, CC.g, CC.r, CC.gd], borderWidth: 0, borderRadius: 4 }]
+        },
+        options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: SCALE }
+      });
+
+      new Chart(document.getElementById('chart-transmission'), {
+        type: 'radar', data: {
+          labels: ['Airborne', 'Droplets', 'Contact', 'Sexual', 'Bloodborne', 'Vector-borne'],
+          datasets: [
+            { label: 'COVID-19', data: [9, 9, 4, 0, 1, 0], borderColor: CC.cb, backgroundColor: 'rgba(0,229,204,0.1)', pointBackgroundColor: CC.cb },
+            { label: 'HIV', data: [0, 0, 2, 9, 10, 0], borderColor: CC.gdb, backgroundColor: 'rgba(255,215,64,0.1)', pointBackgroundColor: CC.gdb },
+            { label: 'Zika', data: [1, 2, 3, 7, 3, 9], borderColor: CC.gb, backgroundColor: 'rgba(0,230,118,0.1)', pointBackgroundColor: CC.gb }]
+        },
+        options: { responsive: true, scales: { r: { angleLines: { color: 'rgba(0,229,204,0.1)' }, grid: { color: 'rgba(0,229,204,0.1)' }, pointLabels: { color: '#5a8a85' }, ticks: { display: false } } }, plugins: { legend: { labels: LEGEND.labels } } }
+      });
+
+      new Chart(document.getElementById('chart-cfr'), {
+        type: 'bar', data: {
+          labels: ['Rabies (no tx)', 'Ebola (worst)', 'Marburg', 'MERS', 'SARS', 'Spanish Flu', 'COVID Alpha', 'HIV (no tx)', 'Seasonal Flu', 'COVID Omicron'],
+          datasets: [{
+            label: 'CFR (%)', data: [99, 90, 88, 35, 10, 2.5, 2.3, 80, 0.1, 0.3],
+            backgroundColor: (ctx) => { const v = ctx.dataset.data[ctx.dataIndex]; return v > 50 ? CC.r : v > 10 ? CC.gd : CC.g; }, borderWidth: 0, borderRadius: 4
+          }]
+        },
+        options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { ...SCALE, x: { ...SCALE.x, title: { display: true, text: 'CFR (%)', color: '#5a8a85' } } } }
+      });
+
+      new Chart(document.getElementById('chart-age'), {
+        type: 'bar', data: {
+          labels: ['0–9', '10–19', '20–29', '30–39', '40–49', '50–59', '60–69', '70–79', '80+'],
+          datasets: [
+            { label: 'Hospitalization %', data: [0.2, 0.1, 0.5, 1.5, 3.5, 7, 13, 22, 30], backgroundColor: CC.c, borderRadius: 4 },
+            { label: 'Mortality %', data: [0.01, 0.01, 0.05, 0.1, 0.3, 0.8, 2, 5, 15], backgroundColor: CC.r, borderRadius: 4 }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: LEGEND.labels } }, scales: SCALE }
+      });
+
+      new Chart(document.getElementById('chart-vaccine'), {
+        type: 'bar', data: {
+          labels: ['Smallpox', 'Polio', 'Measles', 'COVID-19 (mRNA)', 'Ebola (rVSV)', 'Hepatitis B', 'Influenza'],
+          datasets: [
+            { label: 'Vs. Severe Disease %', data: [99, 99, 97, 90, 95, 95, 60], backgroundColor: CC.c, borderRadius: 4, borderSkipped: false },
+            { label: 'Vs. Infection %', data: [95, 95, 95, 70, 85, 80, 50], backgroundColor: CC.g, borderRadius: 4, borderSkipped: false }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: LEGEND.labels } }, scales: SCALE }
+      });
+
+      new Chart(document.getElementById('chart-waves'), {
+        type: 'line', data: {
+          labels: ['Mar 20', 'Jun 20', 'Sep 20', 'Dec 20', 'Mar 21', 'Jun 21', 'Sep 21', 'Dec 21', 'Mar 22', 'Jun 22', 'Sep 22', 'Dec 22'],
+          datasets: [{
+            label: 'Weekly Deaths (thousands)', data: [8, 25, 55, 85, 70, 55, 75, 95, 65, 30, 20, 25], fill: true,
+            backgroundColor: 'rgba(0,229,204,0.06)', borderColor: CC.cb, tension: 0.5,
+            pointBackgroundColor: (ctx) => { const v = ctx.dataset.data[ctx.dataIndex]; return v > 80 ? CC.rb : v > 60 ? CC.gdb : CC.cb; }, pointRadius: 5
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: LEGEND.labels } }, scales: SCALE }
+      });
+
+      new Chart(document.getElementById('chart-vax'), {
+        type: 'bar', data: {
+          labels: ['Europe', 'N. America', 'S. America', 'E. Asia', 'S. Asia', 'Africa', 'Oceania'],
+          datasets: [{ label: '% Fully Vaccinated', data: [72, 68, 65, 71, 56, 22, 80], backgroundColor: [CC.c, CC.b, CC.g, CC.p, CC.gd, CC.r, CC.c], borderWidth: 0, borderRadius: 6 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { ...SCALE, y: { ...SCALE.y, max: 100 } } }
+      });
+
+      new Chart(document.getElementById('chart-countries'), {
+        type: 'bar', data: {
+          labels: ['USA', 'India', 'France', 'Germany', 'Brazil'],
+          datasets: [{ label: 'Total Cases (millions)', data: [103, 44, 38, 36, 37], backgroundColor: [CC.r, CC.gd, CC.b, CC.p, CC.g], borderWidth: 0, borderRadius: 6 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: SCALE }
+      });
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.chart-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + id).classList.add('active');
+    }
+
+    // ===== SYMPTOM CHECKER =====
+    const SYMPTOMS = [
+      { id: 'fever', label: 'Fever / High Temperature', icon: '🌡️' },
+      { id: 'cough', label: 'Dry Cough', icon: '😮‍💨' },
+      { id: 'wet_cough', label: 'Wet / Productive Cough', icon: '🫁' },
+      { id: 'fatigue', label: 'Fatigue / Tiredness', icon: '😴' },
+      { id: 'headache', label: 'Headache', icon: '🤕' },
+      { id: 'sore_throat', label: 'Sore Throat', icon: '😣' },
+      { id: 'breathless', label: 'Shortness of Breath', icon: '💨' },
+      { id: 'loss_smell', label: 'Loss of Taste / Smell', icon: '👃' },
+      { id: 'body_ache', label: 'Body Aches / Muscle Pain', icon: '💪' },
+      { id: 'chills', label: 'Chills / Shivering', icon: '🥶' },
+      { id: 'rash', label: 'Skin Rash / Lesions', icon: '🩹' },
+      { id: 'vomiting', label: 'Vomiting / Nausea', icon: '🤢' },
+      { id: 'diarrhea', label: 'Diarrhea', icon: '🚽' },
+      { id: 'bleeding', label: 'Unusual Bleeding', icon: '🩸' },
+      { id: 'joint_pain', label: 'Joint Pain', icon: '🦴' },
+      { id: 'swollen_lymph', label: 'Swollen Lymph Nodes', icon: '🔵' },
+      { id: 'eye_redness', label: 'Red / Irritated Eyes', icon: '👁️' },
+      { id: 'confusion', label: 'Confusion / Disorientation', icon: '🧠' },
+      { id: 'appetite_loss', label: 'Loss of Appetite', icon: '🍽️' },
+      { id: 'night_sweats', label: 'Night Sweats', icon: '💦' },
+      { id: 'weight_loss', label: 'Unexplained Weight Loss', icon: '⚖️' },
+      { id: 'jaundice', label: 'Yellowing Skin (Jaundice)', icon: '💛' },
+      { id: 'mosquito_bite', label: 'Recent Mosquito Bite', icon: '🦟' },
+      { id: 'seizures', label: 'Seizures', icon: '⚡' },
+    ];
+
+    const VIRUS_SYMPTOMS = {
+      influenza: { s: ['fever', 'cough', 'fatigue', 'headache', 'body_ache', 'chills', 'sore_throat', 'wet_cough', 'appetite_loss'], d: "Influenza typically presents with sudden onset fever, body aches, and fatigue. Distinguish from COVID by rapid onset and prominent muscle aches." },
+      covid: { s: ['fever', 'cough', 'fatigue', 'loss_smell', 'breathless', 'headache', 'sore_throat', 'body_ache', 'chills', 'diarrhea', 'appetite_loss'], d: "COVID-19 has a broad symptom profile. Loss of taste/smell is distinctive. Severity ranges from mild to life-threatening respiratory failure." },
+      ebola: { s: ['fever', 'headache', 'body_ache', 'fatigue', 'vomiting', 'diarrhea', 'rash', 'bleeding', 'chills', 'appetite_loss'], d: "Ebola begins with sudden fever, fatigue, and muscle pain, progressing to vomiting, diarrhea, and in severe cases bleeding. Requires immediate medical isolation." },
+      hiv: { s: ['fever', 'fatigue', 'swollen_lymph', 'sore_throat', 'rash', 'headache', 'body_ache', 'night_sweats', 'weight_loss', 'appetite_loss'], d: "Acute HIV mimics flu symptoms. Chronic HIV/AIDS leads to persistent weight loss, night sweats, and recurrent infections due to immune suppression." },
+      zika: { s: ['fever', 'rash', 'joint_pain', 'eye_redness', 'headache', 'body_ache', 'mosquito_bite', 'vomiting'], d: "Zika is often mild but dangerous in pregnancy. Distinctive for rash + red eyes + joint pain in a mosquito-exposed individual." },
+      smallpox: { s: ['fever', 'rash', 'headache', 'body_ache', 'vomiting', 'fatigue', 'chills'], d: "Smallpox (now eradicated) produced a distinctive progressive rash from flat spots to fluid-filled blisters across the whole body." }
+    };
+
+    function initSymptomChecker() {
+      const g = document.getElementById('symptom-grid');
+      if (g.children.length) return;
+      SYMPTOMS.forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'symptom-chip'; el.dataset.id = s.id;
+        el.innerHTML = `<span class="chip-check"></span>${s.icon} ${s.label}`;
+        el.onclick = function () {
+          this.classList.toggle('checked');
+          this.querySelector('.chip-check').textContent = this.classList.contains('checked') ? '✓' : '';
+        };
+        g.appendChild(el);
+      });
+    }
+
+    function runChecker() {
+      const sel = Array.from(document.querySelectorAll('.symptom-chip.checked')).map(c => c.dataset.id);
+      if (sel.length < 2) { alert('Please select at least 2 symptoms.'); return; }
+      const results = Object.entries(VIRUS_SYMPTOMS).map(([key, v]) => {
+        const matched = v.s.filter(s => sel.includes(s));
+        const pct = Math.round((matched.length / v.s.length) * 100);
+        return { key, name: viruses[key].name, matched, pct, desc: v.d };
+      }).filter(r => r.pct > 0).sort((a, b) => b.pct - a.pct);
+
+      const c = document.getElementById('symptom-result');
+      if (!results.length) { c.style.display = 'block'; c.innerHTML = '<p style="color:var(--muted);padding:1rem 0;">No significant matches. Try selecting more symptoms.</p>'; return; }
+
+      let html = `<h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--accent);margin-bottom:1.25rem;letter-spacing:1px;">ANALYSIS RESULTS</h3>`;
+      results.forEach((r, i) => {
+        const cls = r.pct >= 60 ? 'match-high' : r.pct >= 30 ? 'match-medium' : 'match-low';
+        const bar = r.pct >= 60 ? 'var(--red)' : r.pct >= 30 ? 'var(--gold)' : 'var(--green)';
+        html += `<div class="result-card">
+      <div class="result-header" onclick="toggleResult(this)">
+        <div>
+          <div class="result-virus-name">${r.name}</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:0.2rem;">${r.matched.length} of ${VIRUS_SYMPTOMS[r.key].s.length} key symptoms matched</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <div class="result-bar-wrap"><div class="result-bar" style="width:${r.pct}%;background:${bar};"></div></div>
+          <span class="result-match-pct ${cls}">${r.pct}%</span>
+          <span style="color:var(--muted);">${i === 0 ? '▼' : '▶'}</span>
+        </div>
+      </div>
+      <div class="result-body ${i === 0 ? 'open' : ''}">
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">${r.desc}</p>
+        <div style="margin-top:0.75rem;font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;">Matched symptoms:</div>
+        <div class="result-matched-symptoms">${r.matched.map(s => { const sym = SYMPTOMS.find(a => a.id === s); return `<span class="rsym">${sym ? sym.icon + ' ' + sym.label : s}</span>`; }).join('')}</div>
+        <button class="btn btn-outline" onclick="showVirus('${r.key}')" style="margin-top:1rem;font-size:0.82rem;padding:0.4rem 1rem;">Learn More →</button>
+      </div>
+    </div>`;
+      });
+      c.style.display = 'block'; c.innerHTML = html;
+      c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleResult(h) {
+      const b = h.nextElementSibling;
+      b.classList.toggle('open');
+      h.querySelector('span:last-child').textContent = b.classList.contains('open') ? '▼' : '▶';
+    }
+
+    function toggleMenu() {
+      const nav = document.getElementById('nav-links');
+      const btn = document.getElementById('hamburger');
+      const overlay = document.getElementById('nav-overlay');
+      const open = nav.classList.toggle('open');
+      btn.classList.toggle('open', open);
+      overlay.classList.toggle('open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+    function closeMenu() {
+      document.getElementById('nav-links').classList.remove('open');
+      document.getElementById('hamburger').classList.remove('open');
+      document.getElementById('nav-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function clearSymptoms() {
+      document.querySelectorAll('.symptom-chip').forEach(c => { c.classList.remove('checked'); c.querySelector('.chip-check').textContent = ''; });
+      document.getElementById('symptom-result').style.display = 'none';
+    }
+  </script>
+</body>
+
+</html>
